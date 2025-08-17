@@ -1,0 +1,168 @@
+import React, { useEffect } from 'react'
+import { useForm } from 'react-hook-form'
+import * as yup from 'yup'
+import { yupResolver } from '@hookform/resolvers/yup'
+import type { IFormData } from '../../types'
+import { useUser } from '../../api/hooks/useUser'
+import { useNavigate } from 'react-router-dom'
+import { useSelector } from 'react-redux'
+import type { RootState } from '../../redux'
+
+const schema = yup
+    .object({
+        fullName: yup.string().required('Ismingizni kiriting'),
+        username: yup.string().required("Username'ingizni kiriting"),
+        email: yup.string().email("To'g'ri email kiriting").required("Email'ingizni kiriting"),
+        phoneNumber: yup.string().required("Telefon raqamingizni kiriting"),
+        password: yup.string().required("Parolingizni kiriting"),
+        confirmPassword: yup.string().required("Parolingizni tasdiqlang"),
+        gender: yup.string().oneOf(['male', 'female', 'prefer not to say'], "Jinsingizni tanlang").required("Jinsingizni tanlang")
+    })
+    .required()
+
+const Register = () => {
+    const { createUser, updateUser } = useUser()
+    const navigate = useNavigate()
+    const user = useSelector((state: RootState) => state.user.value)
+
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+        reset
+    } = useForm<IFormData>({
+        resolver: yupResolver(schema),
+        defaultValues: {
+            fullName: '',
+            username: '',
+            email: '',
+            phoneNumber: '',
+            password: '',
+            confirmPassword: '',
+            gender: '' as any
+        },
+        mode: 'onBlur'
+    })
+
+    useEffect(() => {
+        if (user) {
+            reset(user)
+        }
+    }, [user])
+
+    const onSubmit = (data: IFormData) => {
+        if (user) {
+            updateUser.mutate({ id: user.id || '', data }, {
+                onSuccess: () => {
+                    navigate('users')
+                    reset({
+                        fullName: '',
+                        username: '',
+                        email: '',
+                        phoneNumber: '',
+                        password: '',
+                        confirmPassword: '',
+                        gender: '' as any
+                    })
+                }
+            })
+        } else {
+            createUser.mutate(data, {
+                onSuccess: () => {
+                    navigate('users')
+                }
+            })
+        }
+    }
+
+    return (
+        <div>
+            <div className='container flex justify-center min-h-[94vh] items-center'>
+                <div className='bg-white p-8 rounded-md'>
+                    <form onSubmit={handleSubmit(onSubmit)} action="">
+                        <h2 className='text-2xl font-semibold'><span className='border-b-3 border-b-[#72B7E3]'>Re</span>gistration</h2>
+                        <div className='grid grid-cols-2 gap-x-8 gap-y-5 pt-4 pb-6'>
+                            <div>
+                                <label className='flex flex-col gap-1 w-70' htmlFor="fullName">
+                                    <span className='font-medium'>Full Name</span>
+                                    <input className={`border-2 px-3 py-2 rounded-sm placeholder:font-medium ${errors?.fullName?.message ? 'border-red-500' : 'border-gray-200'}`} type="text" id='fullName' placeholder='Enter your name' {...register('fullName')} />
+                                </label>
+                                {
+                                    errors?.fullName && <p className='text-red-500 text-sm'>{errors?.fullName?.message}</p>
+                                }
+                            </div>
+                            <div>
+                                <label className='flex flex-col gap-1 w-70' htmlFor="username">
+                                    <span className='font-medium'>Username</span>
+                                    <input className={`border-2 px-3 py-2 rounded-sm placeholder:font-medium ${errors?.username?.message ? 'border-red-500' : 'border-gray-200'}`} type="text" id='username' placeholder='Enter your username' {...register('username')} />
+                                </label>
+                                {
+                                    errors?.username && <p className='text-red-500 text-sm'>{errors?.username?.message}</p>
+                                }
+                            </div>
+                            <div>
+                                <label className='flex flex-col gap-1 w-70' htmlFor="email">
+                                    <span className='font-medium'>Email</span>
+                                    <input className={`border-2 px-3 py-2 rounded-sm placeholder:font-medium ${errors?.email?.message ? 'border-red-500' : 'border-gray-200'}`} type="email" id='email' placeholder='Enter your email' {...register('email')} />
+                                </label>
+                                {
+                                    errors?.email && <p className='text-red-500 text-sm'>{errors?.email?.message}</p>
+                                }
+                            </div>
+                            <div>
+                                <label className='flex flex-col gap-1 w-70' htmlFor="phoneNumber">
+                                    <span className='font-medium'>Phone Number</span>
+                                    <input className={`border-2 px-3 py-2 rounded-sm placeholder:font-medium ${errors?.phoneNumber?.message ? 'border-red-500' : 'border-gray-200'}`} type="text" id='phoneNumber' placeholder='Enter your number' {...register('phoneNumber')} />
+                                </label>
+                                {
+                                    errors?.phoneNumber && <p className='text-red-500 text-sm'>{errors?.phoneNumber?.message}</p>
+                                }
+                            </div>
+                            <div>
+                                <label className='flex flex-col gap-1 w-70' htmlFor="password">
+                                    <span className='font-medium'>Password</span>
+                                    <input className={`border-2 px-3 py-2 rounded-sm placeholder:font-medium ${errors?.password?.message ? 'border-red-500' : 'border-gray-200'}`} type="password" id='password' placeholder='Enter your password' {...register('password')} />
+                                </label>
+                                {
+                                    errors?.password && <p className='text-red-500 text-sm'>{errors?.password?.message}</p>
+                                }
+                            </div>
+                            <div>
+                                <label className='flex flex-col gap-1 w-70' htmlFor="confirmm_password">
+                                    <span className='font-medium'>Confirm Password</span>
+                                    <input className={`border-2 px-3 py-2 rounded-sm placeholder:font-medium ${errors?.confirmPassword?.message ? 'border-red-500' : 'border-gray-200'}`} type="password" id='confirmm_password' placeholder='Confirm your password' {...register('confirmPassword')} />
+                                </label>
+                                {
+                                    errors?.confirmPassword && <p className='text-red-500 text-sm'>{errors?.confirmPassword?.message}</p>
+                                }
+                            </div>
+                        </div>
+                        <h3 className='text-xl font-semibold'>Gender</h3>
+                        <div className='mt-4 mb-8'>
+                            <div className='flex gap-25'>
+                                <label className='flex gap-2' htmlFor="male">
+                                    <input type="radio" value='male' id="male" {...register('gender')} />
+                                    <span className='font-medium text-gray-700'>Male</span>
+                                </label>
+                                <label className='flex gap-2' htmlFor="female">
+                                    <input type="radio" value='female' id="female" {...register('gender')} />
+                                    <span className='font-medium text-gray-700'>Female</span>
+                                </label>
+                                <label className='flex gap-2' htmlFor="prefer not to say">
+                                    <input type="radio" value='prefer not to say' id="prefer not to say" {...register('gender')} />
+                                    <span className='font-medium text-gray-700'>Prefer not to say</span>
+                                </label>
+                            </div>
+                            {
+                                errors?.gender && <p className='text-red-500 text-sm'>{errors?.gender?.message}</p>
+                            }
+                        </div>
+                        <button className='w-full p-2 text-white font-bold rounded-md' style={{ background: 'linear-gradient(135deg,rgba(114, 183, 227, 1) 0%, rgba(153, 91, 180, 1) 100%)' }}>Register</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+export default React.memo(Register)
