@@ -5,7 +5,7 @@ const Header = lazy(() => import('../../components/header/Header'))
 
 const Layout = () => {
     return (
-        <div style={{ background: 'linear-gradient(135deg,rgba(114, 183, 227, 1) 0%, rgba(153, 91, 180, 1) 100%)' }}>
+        <div>
             <Header />
             <main>
                 <Outlet />

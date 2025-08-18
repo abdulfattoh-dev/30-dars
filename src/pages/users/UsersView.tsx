@@ -27,10 +27,10 @@ const UsersView = () => {
         navigate('/')
     }
     return (
-        <div>
+        <div className='bg-[#C5D3F6] dark:bg-black'>
             <div className='container flex justify-center min-h-[94vh] items-center'>
                 <table className="w-full border rounded-[10px] overflow-hidden">
-                    <thead className="bg-[#6D7AE0] text-white">
+                    <thead className="bg-[#6D7AE0] text-white dark:bg-gray-500">
                         <tr>
                             <th className="py-3 px-6 text-left text-nowrap">#</th>
                             <th className="py-3 px-6 text-left text-nowrap">Full Name</th>
@@ -38,7 +38,6 @@ const UsersView = () => {
                             <th className="py-3 px-6 text-left text-nowrap">Email</th>
                             <th className="py-3 px-6 text-left text-nowrap">Phone Number</th>
                             <th className="py-3 px-6 text-left text-nowrap">Password</th>
-                            <th className="py-3 px-6 text-left text-nowrap">Confirm Password</th>
                             <th className="py-3 px-6 text-left text-nowrap">Gender</th>
                             <th className='py-3 px-6 text-left text-nowrap'>Update</th>
                             <th className='py-3 px-6 text-left text-nowrap'>Delete</th>
@@ -47,14 +46,13 @@ const UsersView = () => {
                     <tbody>
                         {
                             data?.map((user: IFormData, index: number) => (
-                                <tr key={index} className="border-t border-t-gray-200 bg-white text-gray-500 font-medium hover:opacity-60">
+                                <tr key={index} className="border-t border-t-gray-200 bg-white text-gray-500 font-medium hover:opacity-60 dark:hover:opacity-90">
                                     <td className="py-3 px-6 text-nowrap">{index + 1}</td>
                                     <td className="py-3 px-6 text-nowrap">{user.fullName}</td>
                                     <td className="py-3 px-6 text-nowrap">{user.username}</td>
                                     <td className="py-3 px-6 text-nowrap">{user.email}</td>
                                     <td className="py-3 px-6 text-nowrap">{user.phoneNumber}</td>
                                     <td className="py-3 px-6 text-nowrap">{user.password}</td>
-                                    <td className="py-3 px-6 text-nowrap">{user.confirmPassword}</td>
                                     <td className="py-3 px-6 text-nowrap">{user.gender}</td>
                                     <td className="py-3 px-6 text-center"><button onClick={() => handleUpdate(user)}><SquarePen /></button></td>
                                     <td className="py-3 px-6 text-center"><button onClick={() => handleDelete(user.id || '')}><Trash /></button></td>

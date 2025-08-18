@@ -5,8 +5,9 @@ import { yupResolver } from '@hookform/resolvers/yup'
 import type { IData, IFormData } from '../../types'
 import { useUser } from '../../api/hooks/useUser'
 import { useNavigate } from 'react-router-dom'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import type { RootState } from '../../redux'
+import { udpatingValues } from '../../redux/features/user'
 
 const schema = yup
     .object({
@@ -25,6 +26,7 @@ const Register = () => {
     const { createUser, updateUser } = useUser()
     const navigate = useNavigate()
     const user = useSelector((state: RootState) => state.user.value)
+    const dispatch = useDispatch()
 
     const {
         register,
@@ -38,7 +40,16 @@ const Register = () => {
 
     useEffect(() => {
         if (user) {
-            reset(user)
+            reset({
+                id: user.id,
+                fullName: user.fullName,
+                username: user.username,
+                email: user.email,
+                phoneNumber: user.phoneNumber,
+                password: user.password,
+                confirmPassword: user.password,
+                gender: user.gender
+            })
         }
     }, [user, reset])
 
@@ -56,6 +67,7 @@ const Register = () => {
             updateUser.mutate({ id: user.id || '', data }, {
                 onSuccess: () => {
                     navigate('users')
+                    dispatch(udpatingValues(null))
                     reset({
                         id: '',
                         fullName: '',
@@ -88,9 +100,9 @@ const Register = () => {
     }
 
     return (
-        <div>
+        <div className='bg-gradient-to-br from-[#73B5E3] to-[#9A5BB4] dark:bg-none dark:bg-black'>
             <div className='container flex justify-center min-h-[94vh] items-center'>
-                <div className='bg-white p-8 rounded-md'>
+                <div className='bg-white p-8 rounded-md dark:bg-gray-500'>
                     <form onSubmit={handleSubmit(onSubmit)} action="">
                         <h2 className='text-2xl font-semibold'><span className='border-b-3 border-b-[#72B7E3]'>Re</span>gistration</h2>
                         <div className='grid grid-cols-2 gap-x-8 gap-y-5 pt-4 pb-6'>
@@ -169,7 +181,7 @@ const Register = () => {
                                 errors?.gender && <p className='text-red-500 text-sm'>{errors?.gender?.message}</p>
                             }
                         </div>
-                        <button className='w-full p-2 text-white font-bold rounded-md' style={{ background: 'linear-gradient(135deg,rgba(114, 183, 227, 1) 0%, rgba(153, 91, 180, 1) 100%)' }}>Register</button>
+                        <button className='w-full p-2 text-white font-bold rounded-md bg-gradient-to-br from-[#73B5E3] to-[#9A5BB4] dark:bg-none dark:bg-black'>Register</button>
                     </form>
                 </div>
             </div>

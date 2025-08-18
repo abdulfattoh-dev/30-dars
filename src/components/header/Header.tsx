@@ -1,10 +1,21 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import logo from '../../assets/react.svg'
+import { Moon, Sun } from 'lucide-react'
 
 const Header = () => {
+    const [dark, setDark] = useState(false);
+
+    useEffect(() => {
+        if (dark) {
+            document.documentElement.classList.add("dark");
+        } else {
+            document.documentElement.classList.remove("dark");
+        }
+    }, [dark]);
+
     return (
-        <header className='h-15 flex' style={{ background: 'linear-gradient(135deg,rgba(114, 183, 227, 1) 0%, rgba(153, 91, 180, 1) 100%)' }}>
+        <header className='h-15 flex dark:bg-gray-500'>
             <nav className='container flex justify-between items-center'>
                 <div>
                     <img src={logo} alt="" />
@@ -21,7 +32,7 @@ const Header = () => {
                         </NavLink>
                     </li>
                 </ul>
-                <div>mode</div>
+                <button className='cursor-pointer' onClick={() => setDark(!dark)}>{dark ? <Sun /> : <Moon />}</button>
             </nav>
         </header>
     )
