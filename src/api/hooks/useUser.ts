@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { api } from ".."
-import type { IFormData } from "../../types"
+import type { IData } from "../../types"
 
 export const user = "user"
 
@@ -18,7 +18,7 @@ export const useUser = () => {
     })
 
     const createUser = useMutation({
-        mutationFn: (data: IFormData) => api.post("user", data),
+        mutationFn: (data: IData) => api.post("user", data),
         onSuccess: () => {
             client.invalidateQueries({ queryKey: [user] })
         }
@@ -32,7 +32,7 @@ export const useUser = () => {
     })
 
     const updateUser = useMutation({
-        mutationFn: ({ id, data }: { id: string, data: IFormData }) => api.patch(`user/${id}`, data),
+        mutationFn: ({ id, data }: { id: string, data: IData }) => api.patch(`user/${id}`, data),
         onSuccess: () => {
             client.invalidateQueries({ queryKey: [user] })
         }

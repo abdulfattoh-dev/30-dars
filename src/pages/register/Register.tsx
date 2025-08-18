@@ -2,7 +2,7 @@ import React, { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import * as yup from 'yup'
 import { yupResolver } from '@hookform/resolvers/yup'
-import type { IFormData } from '../../types'
+import type { IData, IFormData } from '../../types'
 import { useUser } from '../../api/hooks/useUser'
 import { useNavigate } from 'react-router-dom'
 import { useSelector } from 'react-redux'
@@ -10,12 +10,13 @@ import type { RootState } from '../../redux'
 
 const schema = yup
     .object({
+        id: yup.string().default(''),
         fullName: yup.string().required('Ismingizni kiriting'),
         username: yup.string().required("Username'ingizni kiriting"),
         email: yup.string().email("To'g'ri email kiriting").required("Email'ingizni kiriting"),
         phoneNumber: yup.string().required("Telefon raqamingizni kiriting"),
         password: yup.string().required("Parolingizni kiriting"),
-        confirmPassword: yup.string().required("Parolingizni tasdiqlang"),
+        confirmPassword: yup.string().oneOf([yup.ref('password')], 'Parollar bir xil emas').required("Parolingizni tasdiqlang"),
         gender: yup.string().oneOf(['male', 'female', 'prefer not to say'], "Jinsingizni tanlang").required("Jinsingizni tanlang")
     })
     .required()
@@ -32,15 +33,6 @@ const Register = () => {
         reset
     } = useForm<IFormData>({
         resolver: yupResolver(schema),
-        defaultValues: {
-            fullName: '',
-            username: '',
-            email: '',
-            phoneNumber: '',
-            password: '',
-            confirmPassword: '',
-            gender: '' as any
-        },
         mode: 'onBlur'
     })
 
@@ -48,14 +40,24 @@ const Register = () => {
         if (user) {
             reset(user)
         }
-    }, [user])
+    }, [user, reset])
 
-    const onSubmit = (data: IFormData) => {
+    const onSubmit = (formData: IFormData) => {
+        const data: IData = {
+            id: formData.id,
+            fullName: formData.fullName,
+            username: formData.username,
+            email: formData.email,
+            phoneNumber: formData.phoneNumber,
+            password: formData.password,
+            gender: formData.gender
+        }
         if (user) {
             updateUser.mutate({ id: user.id || '', data }, {
                 onSuccess: () => {
                     navigate('users')
                     reset({
+                        id: '',
                         fullName: '',
                         username: '',
                         email: '',
@@ -70,6 +72,16 @@ const Register = () => {
             createUser.mutate(data, {
                 onSuccess: () => {
                     navigate('users')
+                    reset({
+                        id: '',
+                        fullName: '',
+                        username: '',
+                        email: '',
+                        phoneNumber: '',
+                        password: '',
+                        confirmPassword: '',
+                        gender: '' as any
+                    })
                 }
             })
         }

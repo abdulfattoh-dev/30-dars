@@ -16,15 +16,7 @@ const UsersView = () => {
 
     const handleDelete = (id: string) => {
         if (user?.id == id) {
-            dispatch(udpatingValues({
-                fullName: '',
-                username: '',
-                email: '',
-                phoneNumber: '',
-                password: '',
-                confirmPassword: '',
-                gender: '' as any
-            }))
+            dispatch(udpatingValues(null))
         }
 
         deleteUser.mutate(id)
